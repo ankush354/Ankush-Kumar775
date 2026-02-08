@@ -1,0 +1,539 @@
+<section class="custom-header" style="{{ section.settings.custom_header_bg }}">
+  <div class="page-width custom-header__inner">
+    <!-- MOBILE HEADER -->
+    <div class="custom-header__mobile">
+      <div class="mobile-menu-overlay"></div>
+      <div class="mobile-menu-toggle" aria-label="Open menu">
+        <!-- Hamburger SVG -->
+        <svg class="hammm" xmlns="http://www.w3.org/2000/svg" width="20" height="12" viewBox="0 0 20 12" fill="none">
+          <path d="M1 6H19" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M1 1H19" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M1 11H19" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+
+        <svg
+          class="cross_icon"
+          style="display:none;"
+          xmlns="http://www.w3.org/2000/svg"
+          width="15"
+          height="15"
+          viewBox="0 0 15 15"
+          fill="none"
+        >
+          <path d="M1 13.9994L13.7279 1.27147" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M1 1L13.7279 13.7279" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="logo_mob">
+        <a href="{{ section.settings.logo_link }}" class="mobile-logo">
+          {% if section.settings.logo != blank %}
+            <img
+              src="{{ section.settings.logo | img_url: 'master' }}"
+              alt="{{ shop.name }}"
+              loading="lazy"
+            >
+          {% else %}
+            <span class="logo-text">{{ section.settings.logo_text }}</span>
+          {% endif %}
+        </a>
+      </div>
+    </div>
+
+    <div class="mobile_nav nav-bottom_content">
+      <div class="nav_content">
+        {% if section.settings.middle_content != blank %}
+          <div class="custom-header__middle">
+            {{ section.settings.middle_content }}
+          </div>
+        {% endif %}
+
+        {% if section.settings.button_text != blank or section.settings.button_svg != blank %}
+          <div class="custom-header__action">
+            <a
+              href="{{ section.settings.button_link | default: '#' }}"
+              class="custom-header__button"
+            >
+              {% if section.settings.button_text != blank %}
+                <span class="button-text">{{ section.settings.button_text }}</span>
+              {% endif %}
+              {% if section.settings.button_svg != blank %}
+                <span class="button-svg">{{ section.settings.button_svg }}</span>
+              {% endif %}
+            </a>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- DESKTOP HEADER -->
+    <div class="custom-header__desktop">
+      {% if section.settings.logo != blank or section.settings.logo_text != blank %}
+        <a href="{{ section.settings.logo_link }}" class="custom-header__logo-link">
+          <div class="custom-header__logo">
+            {% if section.settings.logo != blank %}
+              <img
+                src="{{ section.settings.logo | img_url: 'master' }}"
+                alt="{{ shop.name }}"
+                loading="lazy"
+              >
+            {% else %}
+              <span class="logo-text">{{ section.settings.logo_text }}</span>
+            {% endif %}
+          </div>
+        </a>
+      {% endif %}
+
+      {% if section.settings.middle_content != blank %}
+        <div class="custom-header__middle">
+          {{ section.settings.middle_content }}
+        </div>
+      {% endif %}
+
+      {% if section.settings.button_text != blank or section.settings.button_svg != blank %}
+        <div class="custom-header__action">
+          <a
+            href="{{ section.settings.button_link | default: '#' }}"
+            class="custom-header__button"
+          >
+            {% if section.settings.button_text != blank %}
+              <span class="button-text">{{ section.settings.button_text }}</span>
+            {% endif %}
+            {% if section.settings.button_svg != blank %}
+              <span class="button-svg">{{ section.settings.button_svg }}</span>
+            {% endif %}
+          </a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const ham = document.querySelector('.hammm');
+    const cross = document.querySelector('.cross_icon');
+    const mobileNav = document.querySelector('.mobile_nav.nav-bottom_content');
+
+    if (!ham || !cross || !mobileNav) return;
+
+    ham.addEventListener('click', () => {
+      mobileNav.classList.add('is-open');
+      ham.style.display = 'none';
+      cross.style.display = 'block';
+    });
+
+    cross.addEventListener('click', () => {
+      mobileNav.classList.remove('is-open');
+      cross.style.display = 'none';
+      ham.style.display = 'block';
+    });
+  });
+</script>
+
+<style>
+    .custom-header {
+        display: flex;
+        width: 100%;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+        padding: 10px;
+            background: #F5F5F5;
+    }
+    .custom-header__mobile {
+      display: none;
+    }
+
+    .custom-header__inner, .custom-header__desktop {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        width: 100%;
+    }
+
+      .page-width {
+          max-width: 1440px;
+          margin: 0 auto;
+          padding: 0 50px;
+          width: 100%;
+      }
+
+      custom-header__middle {
+        font-family: 'Jost';
+        font-weight: 400;
+        font-size: 16px;
+        line-height: 13.42px;
+        text-align: center;
+        vertical-align: middle;
+    }
+
+        .custom-header__logo img {
+          max-height: 40px;
+          width: 100%;
+          max-width: 151.44px;
+          width: auto;
+        }
+
+        .logo-text {
+          font-size: 18px;
+          font-weight: 600;
+        }
+
+
+    .custom-header__middle {
+      font-family: 'Jost';
+      font-weight: 400;
+      font-size: 16px;
+      line-height: 13.42px;
+      letter-spacing: 0px;
+      text-align: center;
+      vertical-align: middle;
+  }
+
+        .custom-header__button {
+          display: inline-flex;
+              flex-direction: row;
+          align-items: center;
+          gap: 8px;
+          padding: 10px 16px;
+          text-decoration: none;
+          background: {{ section.settings.button_bg }};
+          color: {{ section.settings.button_color }};
+          transition: all 0.9s ease;
+          cursor: pointer;
+            position: relative;
+    overflow: hidden;
+        }
+
+        .custom-header__button:hover svg{
+    stroke: #fff;
+        }
+
+       .custom-header__button:hover svg path {
+        fill: #fff;
+    }
+
+        .custom-header__button svg {
+          width: 16px;
+          height: 16px;
+          fill: currentColor;
+        }
+
+        span.button-text {
+        font-family: 'Jost';
+        font-weight: 400;
+        font-size: 16px;
+        line-height: 20.48px;
+        letter-spacing: 0px;
+        text-align: center;
+        vertical-align: middle;
+        text-transform: uppercase;
+        color: #000;
+    }
+
+    .custom-header__mobile .nav-hamburger_open {
+      display: block;
+    }
+
+    .mobile-menu-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s ease;
+      z-index: 9998;
+    }
+
+    .mobile-menu-overlay.is-visible {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    body.menu-open {
+      overflow: hidden;
+    }
+
+    .custom-header__mobile .nav-hamburger_open {
+        display: flex;
+        flex-direction: column;
+    }
+    .nav-hamburger_open .cross {
+        cursor: pointer;
+    }
+
+    .wrap-ham a.mobile-logo {
+        text-align: center;
+        width: 100%;
+        display: flex;
+        justify-content: center;
+    }
+    .wrap-ham {
+        display: grid;
+        grid-template-columns: 20px auto 20px;
+        padding: 23px 43px;
+        background: #F5F5F5;
+        box-shadow: 0px 2px 4px 0px #00000026;
+    }
+
+    .nav_content {
+        padding: 25px 45px 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 15px;
+    }
+
+    .custom-header__button {
+    position: relative;
+    overflow: hidden;
+    z-index: 1;
+    color: {{ section.settings.button_color }};
+  }
+
+  .custom-header__button {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    text-decoration: none;
+    font-family: 'Jost';
+    font-size: 16px;
+    font-weight: 400;
+    text-transform: uppercase;
+    color: {{ section.settings.button_color }};
+    background: {{ section.settings.button_bg }};
+
+    overflow: hidden;
+    cursor: pointer;
+    transition: background 0.9s ease, color 0.9 ease;
+    z-index: 1;
+  }
+
+  .custom-header__button::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 100%;
+    background: linear-gradient(
+      120deg,
+      #000 0%,
+      #111 60%,
+      #333 75%,
+      #000 100%
+    );
+
+    z-index: -1;
+    transition: width 0.6s cubic-bezier(0.4, 0, 0.4, 0.6);
+  }
+
+   .custom-header__button:hover::before {
+    width: 100%;
+  }
+
+  .custom-header__button:hover {
+    color: #fff;
+  }
+
+
+  .custom-header__button svg path {
+    fill: currentColor;
+    transition: fill 0.25s ease;
+  }
+
+  .custom-header__button .button-text {
+    color: inherit;
+  }
+
+  .mobile_nav.nav-bottom_content{
+  display: none;
+  }
+
+      @media screen and (max-width: 768px) {
+        .custom-header__inner {
+      padding: 0 !important;
+      flex-direction: column;
+  }
+    span.button-text {
+        font-size: 14px;
+
+    }
+    .custom-header__action {
+        margin: 0 auto;
+    }
+      .custom-header__desktop {
+        display: none;
+      }
+    .custom-header__mobile {
+        display: grid;
+        grid-template-columns: 20px 1fr 20px;
+        width: 100%;
+    }
+
+    .mobile-logo img {
+        width: 120px;
+    }
+    .logo_mob {
+        display: flex;
+        justify-content: center;
+    }
+
+    .custom-header {
+        padding: 23px;
+    }
+        .mobile-logo img {
+            width: 150px;
+        }
+
+    .mobile-menu-toggle {
+        margin: auto;
+    }
+
+    .custom-header__mobile {
+        display: grid;
+        grid-template-columns: 20px 1fr 20px;
+        width: 100%;
+    }
+
+    .logo_mob {
+        display: flex;
+        justify-content: center;
+    }
+        .svg_plus {
+            top: 14% !important;
+            left: 68% !important;
+        }
+        .custom-header__middle {
+            font-family: 'Jost';
+            font-weight: 400;
+            font-size: 16px;
+            line-height: 22.42px;
+            letter-spacing: 0px;
+            text-align: center;
+            vertical-align: middle;
+        }
+
+        span.button-text {
+            font-family: 'Jost';
+            font-weight: 400;
+            font-size: 16px;
+            line-height: 20.48px;
+            letter-spacing: 0px;
+            text-align: center;
+            vertical-align: middle;
+            text-transform: uppercase;
+        }
+        .custom-header__button {
+            padding: 11px;
+            width: 100%;
+            max-width: 244px;
+            display: flex;
+            justify-content: center;
+        }
+    .custom-header__action {
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        max-width: 244px;
+    }
+  .custom-header__mobile .nav-hamburger_open.is-open {
+      display: flex !important;
+  }
+
+  .mobile_nav.nav-bottom_content {
+      display: none;
+  }
+
+
+  .mobile_nav.nav-bottom_content {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.35s ease, opacity 0.25s ease;
+    opacity: 0;
+  }
+
+ 
+  .mobile_nav.nav-bottom_content.is-open {
+    max-height: 500px; 
+    opacity: 1;
+  }
+
+
+
+  .mobile_nav.nav-bottom_content{
+  display: flex;
+  }
+    }
+</style>
+
+{% schema %}
+{
+  "name": "Custom Header",
+  "settings": [
+    {
+      "type": "url",
+      "id": "logo_link",
+      "label": "Logo link",
+      "default": "/"
+    },
+    {
+      "type": "color",
+      "id": "custom_header_bg",
+      "label": "Header Color BG",
+      "default": "#F5F5F5"
+    },
+
+    {
+      "type": "image_picker",
+      "id": "logo",
+      "label": "Logo Image"
+    },
+    {
+      "type": "text",
+      "id": "logo_text",
+      "label": "Logo Text (fallback)"
+    },
+
+    {
+      "type": "richtext",
+      "id": "middle_content",
+      "label": "Middle Content"
+    },
+
+    {
+      "type": "text",
+      "id": "button_text",
+      "label": "Button Text"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button Link"
+    },
+    {
+      "type": "textarea",
+      "id": "button_svg",
+      "label": "Button SVG (paste SVG code)"
+    },
+
+    {
+      "type": "color",
+      "id": "button_bg",
+      "label": "Button Background",
+      "default": "#FFF544"
+    },
+    {
+      "type": "color",
+      "id": "button_color",
+      "label": "Button Text Color",
+      "default": "#ffffff"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Custom Header"
+    }
+  ]
+}
+{% endschema %}

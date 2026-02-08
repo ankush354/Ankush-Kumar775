@@ -1,0 +1,972 @@
+<section
+  class="custom_productlist_popup"
+  style="
+    padding-top: {{ section.settings.padding_top }}px;
+    padding-bottom: {{ section.settings.padding_bottom }}px;
+  "
+>
+  <div class="page-width">
+    <div class="wrapper">
+      <h2 class="custom_pro_heading">{{ section.settings.heading }}</h2>
+      <div class="custom_productlist_grid">
+        {% for block in section.blocks %}
+          {% assign product = block.settings.product %}
+
+          {% comment %} Product {% endcomment %}
+          {% if product %}
+            <div class="product_tile" data-product-id="{{ product.id }}">
+              <div class="image_wrap">
+                <img
+                  src="{{ product.featured_image | img_url: 'master' }}"
+                  alt="{{ product.title }}"
+                >
+
+                <div
+                  class="svg_plus"
+                  style="
+                    top: {{ block.settings.svg_top }}%;
+                    left: {{ block.settings.svg_left }}%;
+                    transform: translate(-50%, -50%);
+                  "
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 22 22" fill="none">
+                    <circle cx="11" cy="11" r="11" fill="#F8F8F8" fill-opacity="0.9"/>
+                    <path d="M11.3457 7.04175V15.5033" stroke="black" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="round"/>
+                    <path d="M7.11523 11.2725H15.5768" stroke="black" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="round"/>
+                  </svg>
+                </div>
+              </div>
+
+              {% comment %} popup {% endcomment %}
+              <script type="application/json" id="popup-variants-{{ product.id }}">
+                {{ product.variants | json }}
+              </script>
+              <div class="product_popup_overlay">
+                <div class="product_popup">
+                  <button class="popup_close">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 17 17" fill="none">
+                      <path d="M4.24219 4.24285L12.7275 12.7281" stroke="black" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="round"/>
+                      <path d="M4.24219 12.7277L12.7275 4.24243" stroke="black" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="round"/>
+                    </svg>
+                  </button>
+
+                  <div class="popup-upper-wrap">
+                    <img
+                      src="{{ product.featured_image | img_url: 'master' }}"
+                      alt="{{ product.title }}"
+                    >
+                    <div class="popupo_pro_info">
+                      <h3>{{ product.title }}</h3>
+                      <p class="popup_price">
+                        {{ product.price | money }}
+                      </p>
+                      <div class="popup_desc">
+                        {{ product.description | strip_html | truncatewords: 200 }}
+                      </div>
+                    </div>
+                  </div>
+                  <div class="popup-bottom-wrap">
+                    {% for option in product.options_with_values %}
+                      {% assign option_name = option.name | downcase %}
+
+                      {% if option_name contains 'color' or option_name contains 'colour' %}
+                        <div class="popup_option popup_color_option">
+                          <p class="option_label">{{ option.name }}</p>
+
+                          <div class="color_swatches">
+                             <span class="color_overlay"></span>
+                            {% for value in option.values %}
+                              <label class="color_swatch">
+                                <input
+                                  type="radio"
+                                  name="popup_color_{{ product.id }}"
+                                  value="{{ value }}"
+                                  data-option-name="{{ option.name }}"
+                                  data-option-value="{{ value }}"
+                                >
+
+                                <span
+                                  class="swatch"
+                                  style="background-color: {{ value | downcase }};"
+                                  aria-hidden="true"
+                                ></span>
+
+                                <span class="color_name">{{ value }}</span>
+                              </label>
+                            {% endfor %}
+                          </div>
+                        </div>
+                      {% endif %}
+
+                      {% assign option_name = option.name | downcase %}
+                      {% if option_name contains 'size' %}
+                        <div class="popup_option popup_size_option">
+                          <p class="option_label">{{ option.name }}</p>
+
+                          <div class="custom_select_wrap">
+                            <div class="custom_select_trigger">
+                              <span class="custom_select_value">Choose your size</span>
+                              <span class="select_chevron">
+                                <svg
+                                  xmlns="http://www.w3.org/2000/svg"
+                                  width="14"
+                                  height="8"
+                                  viewBox="0 0 14 8"
+                                  fill="none"
+                                >
+                                  <path d="M1 1L7 7L13 1" stroke="black" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="round"/>
+                                </svg>
+                              </span>
+                            </div>
+
+                            <ul class="custom_select_list">
+                              {% for value in option.values %}
+                                <li class="custom_select_option">{{ value }}</li>
+                              {% endfor %}
+                            </ul>
+                          </div>
+                        </div>
+                      {% endif %}
+                    {% endfor %}
+                  </div>
+
+                  <form
+                    id="pop_add_to_cart_form"
+                    name="pop_add_to_cart_form"
+                    method="post"
+                    action="/cart/add"
+                    class="pop_add_tocart_form"
+                  >
+                    <input
+                      type="hidden"
+                      name="id"
+                      value="{{ product.selected_or_first_available_variant.id }}"
+                    >
+
+                    <button
+                      id="pop_add_to_cart_btn"
+                      name="pop_add_to_cart_btn"
+                      type="submit"
+                      class="pop_add_tocart"
+                      style="
+                        --btn-bg: {{ section.settings.btn_bg }};
+                        --btn-color: {{ section.settings.btn_color }};
+                        --btn-hover-bg: {{ section.settings.btn_hover_bg }};
+                        --btn-hover-color: {{ section.settings.btn_hover_color }};
+                      "
+                      {% unless product.available %}
+                        disabled
+                      {% endunless %}
+                    >
+                      {% if product.available %}
+                        Add to cart
+                      {% else %}
+                        Sold out
+                      {% endif %}
+
+                      <svg xmlns="http://www.w3.org/2000/svg" width="36" height="12" viewBox="0 0 36 12" fill="none">
+                        <path d="M0.75 4.77295L0 4.77295L0 6.27295L0.75 6.27295ZM34.9798 6.05328C35.2727 5.76039 35.2727 5.28551 34.9798 4.99262L30.2068 0.21965C29.9139 -0.0732432 29.4391 -0.0732433 29.1462 0.21965C28.8533 0.512544 28.8533 0.987417 29.1462 1.28031L33.3888 5.52295L29.1462 9.76559C28.8533 10.0585 28.8533 10.5334 29.1462 10.8263C29.4391 11.1191 29.9139 11.1191 30.2068 10.8263L34.9798 6.05328ZM0.75 6.27295L34.4495 6.27295L34.4495 4.77295L0.75 4.77295Z" fill="currentColor"/>
+                      </svg>
+                    </button>
+                  </form>
+                </div>
+              </div>
+            </div>
+          {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll(".svg_plus").forEach(plus => {
+      plus.addEventListener("click", e => {
+        e.stopPropagation();
+        plus.closest(".product_tile")
+          .querySelector(".product_popup_overlay")
+          .classList.add("active");
+      });
+    });
+    document.querySelectorAll(".popup_close").forEach(btn => {
+      btn.addEventListener("click", () => {
+        btn.closest(".product_popup_overlay").classList.remove("active");
+      });
+    });
+    document.querySelectorAll(".product_popup_overlay").forEach(overlay => {
+      overlay.addEventListener("click", e => {
+        if (e.target === overlay) {
+          overlay.classList.remove("active");
+        }
+      });
+    });
+
+  //select varianton the basis on select option//
+  function getSelectedVariant() {
+    const selectedColor = document.querySelector(
+      '.color_swatches input[type="radio"]:checked'
+    )?.value || null;
+    const activeSize = document.querySelector(
+      '.custom_select_list .custom_select_option.active'
+    )?.textContent.trim() || null;
+    if (!selectedColor || !activeSize) return null;
+    // Find ANY variants JSON script (Shopify pattern)
+    const variantsScript = document.querySelector(
+      'script[type="application/json"][id^="popup-variants"]'
+    );
+    if (!variantsScript) {
+      console.warn('Variants JSON not found');
+      return null;
+    }
+    const variants = JSON.parse(variantsScript.textContent);
+    return variants.find(
+      v => v.option1 === activeSize && v.option2 === selectedColor
+    ) || null;
+  }
+
+    document.querySelectorAll(".custom_select_wrap").forEach(dropdown => {
+      const trigger = dropdown.querySelector(".custom_select_trigger");
+      const valueText = dropdown.querySelector(".custom_select_value");
+      const options = dropdown.querySelectorAll(".custom_select_option");
+      const hiddenInput = dropdown.querySelector("input");
+
+     trigger.addEventListener("click", () => {
+        dropdown.classList.toggle("active");
+      });
+
+      options.forEach(option => {
+        option.addEventListener("click", () => {
+          valueText.textContent = option.textContent;
+          hiddenInput.value = option.dataset.value;
+          dropdown.classList.remove("active");
+  const variant = getSelectedVariant();
+
+  if (variant) {
+   const btn = document.getElementById('pop_add_to_cart_btn');
+  btn.setAttribute('data-variant-id',  variant.id);
+
+  } else {
+    console.warn('No matching variant');
+  }
+        });
+      });
+    });
+    const options = document.querySelectorAll(".custom_select_option");
+    options.forEach(option => {
+      option.addEventListener("click", function () {
+        options.forEach(o => o.classList.remove("active"));
+        this.classList.add("active");
+  const variant = getSelectedVariant();
+  if (variant) {
+   const btn = document.getElementById('pop_add_to_cart_btn');
+    btn.setAttribute('data-variant-id',  variant.id);
+    console.log('Variant ID set on button:',  variant.id);
+  } else {
+    console.warn('No matching variant');
+  }
+
+  document.querySelectorAll('.custom_select_wrap.active')
+    .forEach(el => el.classList.remove('active'));
+      });
+    });
+
+  document.querySelectorAll('.color_swatches input[type="radio"]').forEach(radio => {
+    radio.addEventListener(
+      'change',
+      () => {
+  const variant = getSelectedVariant();
+  if (variant) {
+    console.log('Variant ID:', variant.id);
+   const btn = document.getElementById('pop_add_to_cart_btn');
+    btn.setAttribute('data-variant-id',  variant.id);
+    console.log('Variant ID set on button:',  variant.id);
+  } else {
+    console.warn('No matching variant');
+  }
+      },
+      { once: true }
+    );
+  });
+  document.addEventListener('click', (e) => {
+    const list = document.querySelector('.custom_select_list');
+    if (!list) return;
+    if (!list.contains(e.target)) {
+      list.classList.remove('open');
+    }
+  });
+  //add to cart by fetch
+  const btn = document.getElementById('pop_add_to_cart_btn');
+
+  if (btn) {
+    btn.removeAttribute('onclick');
+    btn.addEventListener(
+      'click',
+      function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+        btn.disabled = true;
+
+        const variantId = this.dataset.variantId;
+        if (!variantId) return;
+        fetch('/cart/add.js', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify({
+            id: Number(variantId),
+            quantity: 1
+          })
+        })
+
+        .then(res => res.json())
+        .then(data => {
+          {% comment %} console.log('Added to cart:', data); {% endcomment %}
+  window.location.href = '/cart';
+        });
+      },
+      true
+    );
+  }
+
+document.querySelectorAll('.color_swatches').forEach(group => {
+  const overlay = group.querySelector('.color_overlay');
+  const radios = group.querySelectorAll('.color_swatch input[type="radio"]');
+
+  radios.forEach((radio, index) => {
+    radio.addEventListener('change', () => {
+      // Show slider only after first click
+      overlay.style.opacity = '1';
+
+      // Move slider (adjust if you flip order later)
+      overlay.style.transform =
+        index === 0 ? 'translateX(100%)' : 'translateX(0%)';
+
+      // Clean active state
+      radios.forEach(r =>
+        r.closest('.color_swatch').classList.remove('active')
+      );
+
+      radio.closest('.color_swatch').classList.add('active');
+    });
+  });
+});
+
+
+
+
+  });
+</script>
+
+<style>
+            .custom_productlist_grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 20px;
+        }
+
+
+        button#pop_add_to_cart_btn[disabled] {
+        opacity: 0.5;
+        pointer-events: none;
+    }
+
+        .product_tile {
+            aspect-ratio: 4 / 5;
+        }
+
+        .image_wrap {
+            height: 100%;
+        }
+
+
+        .image_wrap img {
+            width: 100%;
+            max-width: 433px;
+            object-fit: cover;
+            height: 100%;
+        }
+
+        .product_tile {
+          position: relative;
+        }
+
+        .svg_plus {
+            position: absolute;
+            z-index: 2;
+            cursor: pointer;
+            width: 20px;
+        }
+        h2.custom_pro_heading {
+          margin-bottom: 30px;
+      font-family: 'Lustria';
+      font-weight: 400;
+      font-size: 36px;
+      line-height: 120%;
+      letter-spacing: 0px;
+      vertical-align: middle;
+      color: #000000;
+        }
+
+        .product_popup_overlay {
+          position: fixed;
+          inset: 0;
+          background: rgba(0,0,0,0.6);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          opacity: 0;
+          pointer-events: none;
+          transition: 0.3s ease;
+          z-index: 9999;
+        }
+
+        .product_popup_overlay.active {
+          opacity: 1;
+          pointer-events: all;
+        }
+
+      .product_popup {
+          background: #f7f7f7;
+          max-width: 420px;
+          width: 90%;
+          padding: 30px 20px;
+          position: relative;
+      }
+        .popup_close {
+          position: absolute;
+          top: 10px;
+          right: 12px;
+          background: none;
+          border: none;
+          font-size: 26px;
+          cursor: pointer;
+        }
+        .product_popup h3 {
+            font-family: 'Jost';
+            font-weight: 300;
+            font-size: 16px;
+            line-height: 120%;
+            letter-spacing: 0px;
+            vertical-align: middle;
+            margin: 0;
+            color: #000000;
+        }
+        p.popup_price {
+            font-family: Lustria;
+            font-weight: 400;
+            font-size: 16px;
+            line-height: 120%;
+            letter-spacing: 0px;
+            vertical-align: middle;
+            margin: 0;
+        }
+
+      .popup-upper-wrap img {
+          display: flex;
+          width: 100%;
+          aspect-ratio: 4 / 5;
+          object-fit: cover;
+      }
+      .popup-upper-wrap {
+          display: grid;
+          width: 100%;
+          grid-template-columns: 1fr 1fr;
+          gap: 8px;
+      }
+      .popupo_pro_info {
+          display: flex;
+          flex-direction: column;
+
+          justify-content: space-between;
+          padding-top: 20px;
+      }
+      .popup-upper-wrap p.popup_price {
+          font-family: 'Lustria';
+          font-weight: 600;
+          font-size: 16px;
+          line-height: 120%;
+          letter-spacing: 0px;
+          vertical-align: middle;
+          color: #000000;
+      }
+      .popup_desc {
+          font-family: 'Jost';
+          font-weight: 300;
+          font-size: 14px;
+          line-height: 110.00000000000001%;
+          color: #000000;
+      }
+
+
+      .popup-bottom-wrap {
+          display: flex;
+          flex-direction: column-reverse;
+      }
+      .color_swatches > *:nth-child(1) {
+        order: 2;
+      }
+
+      .color_swatches > *:nth-child(2) {
+        order: 1;
+      }
+      .color_swatch {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        cursor: pointer;
+      }
+
+      span.swatch {
+    width: 4px;
+    height: -webkit-fill-available;
+    border-radius: 0;
+}
+.color_swatches {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border: 1px solid #000;
+  overflow: hidden;
+}
+
+
+
+/* Swatches */
+.color_swatch {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+
+.color_name {
+  padding-left: 6px;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  font-family: 'Jost';
+  font-size: 18px;
+  color: #000;
+  transition: color 0.25s ease, background 0.5s ease;
+}
+
+
+.color_swatch input:checked ~ .color_name {
+  color: #fff;
+}
+
+.color_swatch input {
+  display: none;
+}
+
+.color_overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 50%;
+  height: 100%;
+  background: #000;
+  transition: transform 0.35s ease, opacity 0.2s ease;
+  z-index: 0;
+  opacity: 0; 
+}
+      .custom_select_wrap.active select {
+        background: #000;
+        color: #fff;
+        border-color: #000;
+      }
+
+      p.option_label
+       {
+          font-family: 'Jost';
+          font-weight: 400;
+          font-size: 14px;
+          line-height: 130%;
+          margin: 10px 0 5px;
+      }
+
+      .size_select {
+          width: 100%;
+          height: 40px;
+          font-family: 'Jost';
+          font-weight: 400;
+          font-size: 16px;
+          line-height: 100%;
+          vertical-align: middle;
+          padding: 0 0 0 15px;
+          cursor: pointer;
+          -webkit-appearance: none;
+         background: #f7f7f7;
+
+      }
+      .size_select option[selected] {
+        background-color: #000 !important;
+        color: #fff !important;
+      }
+
+      .size_select option {
+          text-align: center;
+          background: #fff;
+      }
+
+      .option_label {
+        margin-bottom: 8px;
+        font-size: 14px;
+      }
+
+      .custom_select_wrap {
+        position: relative;
+        width: 100%;
+      }
+
+
+      .select_chevron {
+          position: absolute;
+          right: 16px;
+          top: 50%;
+          transform: translateY(-50%);
+          border-left: 1px solid #000;
+          padding-left: 15px;
+          height: 100%;
+          justify-content: center;
+          display: flex;
+          align-items: center;
+      }
+
+      .pop_add_tocart {
+        display: inline-flex;
+        align-items: center;
+        gap: 30px;
+        padding: 14px 28px;
+        background: var(--btn-bg);
+        color: var(--btn-color);
+        text-decoration: none;
+        margin-top: 50px;
+        transition: all 0.3s ease;
+            margin-top: 50px;
+          width: 100%;
+          justify-content: center;
+          font-family: 'Jost';
+          font-weight: 400;
+          font-size: 16px;
+          line-height: 20.48px;
+          letter-spacing: 0px;
+          text-align: center;
+          vertical-align: middle;
+          text-transform: uppercase;
+         cursor:pointer;
+      }
+
+
+      .pop_add_tocart:hover {
+        background: var(--btn-hover-bg);
+        color: var(--btn-hover-color);
+      }
+
+      .pop_add_tocart svg {
+        transition: transform 0.3s ease;
+      }
+
+      .pop_add_tocart:hover svg {
+        transform: translateX(6px);
+      }
+
+    .custom_options {
+      display: none;
+      border: 1px solid #ddd;
+      margin-top: 6px;
+    }
+
+    .custom_select_wrap.open .custom_options {
+      display: block;
+    }
+
+    .custom_option {
+      padding: 10px;
+      cursor: pointer;
+    }
+
+    .custom_option:hover {
+      background: #f2f2f2;
+    }
+
+    .custom_select_trigger {
+      display: flex;
+      justify-content: space-between;
+      cursor: pointer;
+      border: 1px solid #ccc;
+      padding: 10px;
+    }
+  .color_swatch input[type="radio"] {
+      display: none;
+  }
+
+  label:has(input[type=radio]) {
+      gap: 0 !important;
+  }
+
+    .custom_select_wrap {
+      position: relative;
+      width: 100%;
+      max-width: 100%;
+      font-family: Inter, sans-serif;
+    }
+
+    .custom_select_trigger {
+      width: 100%;
+      height: 48px;
+      padding: 0 16px;
+      border: 1px solid #000;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .custom_select_value {
+     pointer-events: none;
+      font-family: 'Jost';
+      font-weight: 400;
+      font-size: 16px;
+      line-height: 100%;
+      letter-spacing: 0;
+      vertical-align: middle;
+      color: #000000;
+    }
+
+    .select_chevron {
+      transition: transform 0.3s ease;
+    }
+
+    .custom_select_option {
+      padding: 12px 16px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background 0.2s ease;
+      text-align: center;
+    }
+
+    .custom_select_option:hover {
+      background: #000;
+    color:#fff;
+    }
+
+    .custom_select_trigger {
+      height: 48px;
+      padding: 0 16px;
+      border: 1px solid #000;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+
+    .select_chevron {
+      transition: transform 0.3s ease;
+    }
+
+  .custom_select_wrap.active .select_chevron svg {
+    transform: rotate(180deg);
+  }
+
+    .custom_select_list {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      width: 100%;
+      border: 1px solid #000;
+      background: #fff;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: none;
+    }
+
+    .custom_select_wrap.active .custom_select_list {
+      display: block;
+    }
+
+    .custom_select_wrap.active .select_chevron svg {
+      transform: rotate(180deg);
+    }
+
+
+    li.custom_select_option.active
+     {
+        background: #000;
+        color: #fff;
+    }
+
+    @media screen and (max-width: 768px) {
+    section.custom_productlist_popup {
+      padding-top: 40px !important;
+      padding-bottom: 25px !important;
+  }
+
+      h2.custom_pro_heading {
+          margin-bottom: 20px;
+          text-align: center;
+          font-size: 28px;
+      }
+  }
+
+   @media screen and (max-width: 540px) {
+  .custom_productlist_grid {
+      grid-template-columns: 1fr 1fr;
+
+  }
+  .svg_plus {
+      width: 14px;
+  }
+
+  .product_popup h3 {
+      font-size: 14px;
+  }
+
+  .popup-upper-wrap p.popup_price {
+      font-size: 14px;
+  }
+
+  span.color_name {
+      font-size: 14px;
+  }
+
+  .pop_add_tocart {
+      font-size: 14px;
+  }
+  }
+
+   @media screen and (max-width: 480px) {
+      h2.custom_pro_heading {
+          margin-bottom: 20px;
+      }
+
+  .custom_productlist_grid {
+      gap: 4px;
+  }
+  span.banner_button-text {
+      font-family: 'Jost';
+      font-weight: 400;
+      font-size: 16px;
+      line-height: 20.48px;
+      letter-spacing: 0px;
+      text-align: center;
+      vertical-align: middle;
+      text-transform: uppercase;
+  }
+
+  .product_popup {
+    max-width: 311px;
+    width: 100%;
+}
+
+   .popupo_pro_info {
+          padding-top: 0px;
+      }
+    }
+</style>
+
+{% schema %}
+{
+  "name": "Custom Product Popup Grid",
+  "settings": [
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Padding Top",
+      "min": 0,
+      "max": 200,
+      "step": 4,
+      "unit": "px",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Padding Bottom",
+      "min": 0,
+      "max": 200,
+      "step": 4,
+      "unit": "px",
+      "default": 60
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Explore Products"
+    },
+    {
+      "type": "color",
+      "id": "btn_bg",
+      "label": "Button background color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "btn_color",
+      "label": "Button text color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "btn_hover_bg",
+      "label": "Button hover background",
+      "default": "#333333"
+    },
+    {
+      "type": "color",
+      "id": "btn_hover_color",
+      "label": "Button hover text color",
+      "default": "#ffffff"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "product",
+      "name": "Product",
+      "settings": [
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Select product"
+        },
+        {
+          "type": "range",
+          "id": "svg_top",
+          "label": "SVG Top Position",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "unit": "%",
+          "default": 50
+        },
+        {
+          "type": "range",
+          "id": "svg_left",
+          "label": "SVG Left Position",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "unit": "%",
+          "default": 50
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Custom Product Popup Grid"
+    }
+  ]
+}
+{% endschema %}
